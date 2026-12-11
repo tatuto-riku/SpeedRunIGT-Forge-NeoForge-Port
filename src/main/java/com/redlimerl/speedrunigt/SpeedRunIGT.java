@@ -8,17 +8,21 @@ import com.redlimerl.speedrunigt.api.SpeedRunIGTApi;
 import com.redlimerl.speedrunigt.impl.CategoryRegistryImpl;
 import com.redlimerl.speedrunigt.impl.ConditionsRegistryImpl;
 import com.redlimerl.speedrunigt.option.SpeedRunOption;
+import com.redlimerl.speedrunigt.platform.ForgeExtensionLoader;
+import com.redlimerl.speedrunigt.platform.ForgePlatform;
 import com.redlimerl.speedrunigt.timer.category.CustomCategoryManager;
 import com.redlimerl.speedrunigt.timer.category.RunCategory;
 import com.redlimerl.speedrunigt.timer.category.condition.CategoryCondition;
 import com.redlimerl.speedrunigt.timer.packet.TimerPackets;
 import com.redlimerl.speedrunigt.utils.FontIdentifier;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
-import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.MinecraftForge;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -30,15 +34,23 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import java.util.List;
 
 @SuppressWarnings("ResultOfMethodCallIgnored")
-public class SpeedRunIGT implements ModInitializer {
+@Mod(SpeedRunIGT.MOD_ID)
+public class SpeedRunIGT {
 
     public static final String MOD_ID = "speedrunigt";
+    public static final String PORT_NAME = "SpeedRunIGT Forge Port";
+    public static final String PORT_REPOSITORY_URL = "https://github.com/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port";
+    public static final String PORT_ISSUES_URL = PORT_REPOSITORY_URL + "/issues";
+    public static final String PORT_RELEASES_URL = PORT_REPOSITORY_URL + "/releases";
+    public static final String UPSTREAM_REPOSITORY_URL = "https://github.com/RedLime/SpeedRunIGT";
+    public static final String UPSTREAM_SUPPORT_URL = "https://ko-fi.com/redlimerl";
     private static boolean isInitialized = false;
     public static boolean isInitialized() { return isInitialized; }
     public static boolean IS_CLIENT_SIDE = false;
-    public static boolean IS_DEBUG_MODE = FabricLoader.getInstance().isDevelopmentEnvironment();
+    public static boolean IS_DEBUG_MODE = ForgePlatform.isDevelopmentEnvironment();
     public static MinecraftServer DEDICATED_SERVER = null;
 
     public static String DEBUG_DATA = "";
@@ -50,12 +62,13 @@ public class SpeedRunIGT implements ModInitializer {
     public static final Path FONT_PATH = getGlobalPath().resolve("fonts");
 
     public static Path getMainPath() {
-        return FabricLoader.getInstance().getGameDir().resolve(MOD_ID);
+        return ForgePlatform.gameDir().resolve(MOD_ID);
     }
     public static Path getGlobalPath() { return new File(System.getProperty("user.home").replace("\\", "/"), SpeedRunIGT.MOD_ID).toPath(); }
     public static Path getRecordsPath() { return getGlobalPath().resolve("records"); }
 
     public static final Set<ModContainer> API_PROVIDERS = Sets.newHashSet();
+    public static List<ForgeExtensionLoader.Extension> API_EXTENSIONS = List.of();
 
     static {
         getMainPath().toFile().mkdirs();
@@ -74,33 +87,43 @@ public class SpeedRunIGT implements ModInitializer {
         }
     }
 
-    @Override
-    public void onInitialize() {
-        MOD_VERSION = (FabricLoader.getInstance().getModContainer(SpeedRunIGT.MOD_ID).isPresent()
-                        ? FabricLoader.getInstance().getModContainer(SpeedRunIGT.MOD_ID).get().getMetadata().getVersion().getFriendlyString() : "Unknown+Unknown");
+    public SpeedRunIGT() {
+        initialize();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            SpeedRunIGTClient.initializeClient();
+            FMLJavaModLoadingContext.get().getModEventBus().addListener(SpeedRunIGTClient::registerKeyMappings);
+        } else {
+            SpeedRunIGTServer.initializeServer();
+            MinecraftForge.EVENT_BUS.addListener(SpeedRunIGTServer::onServerStarting);
+            MinecraftForge.EVENT_BUS.addListener(SpeedRunIGTServer::onServerStopped);
+        }
+    }
+
+    private void initialize() {
+        MOD_VERSION = ForgePlatform.getModContainer(MOD_ID)
+                .map(container -> container.getModInfo().getVersion().toString())
+                .orElse("Unknown+Unknown");
 
         // init default categories
         new CategoryRegistryImpl().registerCategories().forEach(RunCategory::registerCategory);
         CategoryCondition.registerCondition(new ConditionsRegistryImpl().registerConditions());
 
+        // Discover Forge API extensions before options and custom categories
+        // are initialized, matching Fabric's "speedrunigt" entrypoint timing.
+        API_EXTENSIONS = ForgeExtensionLoader.load();
+        for (ForgeExtensionLoader.Extension extension : API_EXTENSIONS) {
+            SpeedRunIGTApi api = extension.api();
 
-        // Registry API's
-        for (EntrypointContainer<SpeedRunIGTApi> entryPoint : FabricLoader.getInstance().getEntrypointContainers("speedrunigt", SpeedRunIGTApi.class)) {
-            SpeedRunIGTApi api = entryPoint.getEntrypoint();
-
-            // Registry single category
             RunCategory singleCategory = api.registerCategory();
             if (singleCategory != null) RunCategory.registerCategory(singleCategory);
 
-            // Registry multiple categories
             Collection<RunCategory> multipleCategories = api.registerCategories();
             if (multipleCategories != null) multipleCategories.forEach(RunCategory::registerCategory);
 
-            // Registry multiple conditions
             Map<String, CategoryConditionRegisterHelper> multipleConditions = api.registerConditions();
             if (multipleConditions != null) CategoryCondition.registerCondition(multipleConditions);
 
-            API_PROVIDERS.add(entryPoint.getProvider());
+            API_PROVIDERS.add(extension.provider());
         }
 
         // Load speedrun options

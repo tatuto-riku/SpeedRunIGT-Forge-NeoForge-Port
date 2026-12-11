@@ -1,71 +1,123 @@
-# SpeedRunIGT
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/S6S77MX01)
+<p align="center">
+  <img src="src/main/resources/assets/speedrunigt/icon.png" alt="SpeedRunIGT icon" width="128">
+</p>
 
-## What is this mod?
-The **Timer** Mod for Minecraft Speedrun
+<h1 align="center">SpeedRunIGT Forge / NeoForge Port</h1>
+
+<p align="center">
+  An in-game RTA/IGT timer for Minecraft speedrunning, ported to Forge 1.20.1.
+</p>
+
+> [!IMPORTANT]
+> This is an unofficial Forge 1.20.1 compatibility port of
+> [RedLime's SpeedRunIGT](https://github.com/RedLime/SpeedRunIGT). It is not an
+> official SpeedRunIGT release and is not supported through the original
+> project's support channels.
+
+The port is based on the upstream `1.20.1` branch and preserves the original
+MIT license and attribution.
+
+The current release targets Minecraft Forge 1.20.1. NeoForge support is planned
+for this repository but is not included in the current JAR.
 
 ## Features
-- Display RTA/IGT timers In-game
-- Auto Start & Pause the timer
-  - Support Many Categories!
-- Configurable Timer Position, Scale, Color
-- Custom font in timer
 
-## Downloads
-- [Download Page](https://redlime.github.io/SpeedRunIGT/) (Recommended)
-- [Release Page](https://github.com/RedLime/SpeedRunIGT/releases)
+- Displays configurable real-time (RTA) and in-game-time (IGT) timers
+- Starts, pauses, resets, and completes runs automatically
+- Includes the upstream speedrun categories and custom JSON categories
+- Supports configurable timer position, scale, color, alignment, and fonts
+- Generates run records, timer logs, and retimed results
+- Includes practice detection and co-op timer synchronization
+- Tracks vanilla, Embeddium, and Rubidium option changes for retiming
+- Provides a Forge-native extension API for categories, conditions, and options
+- Preserves upstream behavior, including its rare `???` easter-egg settings
 
-## How to install & use
-> If you are using 1.14+
-- Install [Fabric Loader](https://fabricmc.net/use/installer/) (0.12.2 version or above)
-- Download `.jar` file to the version you are using in release page.
-- Put the `.jar` file in the *`Minecraft instance folder`/mods* folder.
-- Launch Minecraft
-> If you are using Pre-1.14
-- Install [Legacy Fabric Loader (direct link)](https://jitpack.io/com/github/Legacy-Fabric/fabric-installer/-SNAPSHOT/fabric-installer--SNAPSHOT.jar) (0.12.2 version or above)
-- Download `.jar` file to the version you are using in release page.
-- Put the `.jar` file in the *`Minecraft instance folder`/mods* folder.
-- Launch Minecraft
+## Requirements
 
-## Support Versions
-### Stable Versions
-- 1.16.1
-- 1.17.1 
-- 1.15.2
-- 1.14.4
-- 1.8.9 (with Legacy Fabric)
-- 1.7.10 (with Legacy Fabric)
-### LTS Versions (No longer feature update)
-- 1.16.5
-- 1.18.1
-- 20w14∞
-- 1.8.0 (with Legacy Fabric)
-- 1.12.2 (with Legacy Fabric)
+- Minecraft 1.20.1
+- Minecraft Forge 47.x (built against Forge 47.4.29)
+- Java 17
 
-## FaQ
-- Is it allowed in *[Speedrun.com](https://speedrun.com/mc)* run verification? ✅
-- Is it support Multi-Instances? ✅
-- Is it work with full-screen or MacOS? ✅
-- Is there any way to display them separately in OBS?
-  - Unfortunately, because this is a mod, it's hard to work on another window or widget.
-- How to add custom font in timer?
-  - check out guide [video with description](https://youtu.be/agBbiTQWj78)
-- License?
-  - [Here](https://github.com/RedLime/SpeedRunIGT/blob/1.16.1/LICENSE)
+Fabric Loader and Fabric API are not required. MixinExtras is bundled in the
+mod JAR. Embeddium and Rubidium integrations are optional.
 
-## Contribute translation project!
-[Crowdin Project](https://crowdin.com/project/speedrunigt) \
-[![Crowdin](https://badges.crowdin.net/speedrunigt/localized.svg)](https://crowdin.com/project/speedrunigt)
+## How to install
+
+1. Install Minecraft Forge for Minecraft 1.20.1.
+2. Download or build the Forge port JAR.
+3. Copy `SpeedRunIGT-<version>+1.20.1.jar` into the profile's `mods` folder.
+4. Remove older SpeedRunIGT JARs from that folder, then start the game.
+
+For timer synchronization on a dedicated multiplayer server, install the same
+port version on the server and participating clients.
+
+## Building
+
+On Windows PowerShell:
+
+```powershell
+$env:JAVA_HOME = "C:\Path\To\jdk-17"
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+.\gradlew.bat clean build --no-daemon
+```
+
+On Linux or macOS:
+
+```bash
+JAVA_HOME=/path/to/jdk-17 ./gradlew clean build --no-daemon
+```
+
+The distributable artifact is generated in:
+
+```text
+build/libs/SpeedRunIGT-<version>+1.20.1.jar
+```
+
+## Validation status
+
+- The Forge client reaches the title screen and loads an integrated world.
+- Timer data, HUD rendering, key mappings, and packaged resources initialize.
+- A dedicated Forge server creates, saves, and stops all dimensions cleanly.
+- Forge dimension changes, server lifecycle events, and networking are ported.
+- Embeddium and Rubidium use the supported Sodium-compatible option interface.
+
+The source-level port covers the upstream feature set, but complete gameplay
+validation across every category, Nether and End transition, completion path,
+co-op configuration, and third-party mod combination is still recommended.
+This unofficial build is not automatically approved for leaderboard
+submissions; check the current category rules before recording a run.
+
+## Forge extension API
+
+Forge add-ons can contribute the same categories, conditions, and option
+buttons exposed by the original API. Implement `SpeedRunIGTApi`, provide a
+public no-argument constructor, and annotate the implementation:
+
+```java
+@SpeedRunIGTEntrypoint(modId = "examplemod")
+public final class ExampleSpeedRunIGTExtension implements SpeedRunIGTApi {
+    // Override the desired registration methods.
+}
+```
+
+The `modId` argument may be omitted when the containing JAR declares exactly
+one Forge mod.
+
+## Credits
+
+- SpeedRunIGT was created by [RedLime](https://github.com/RedLime).
+- This repository contains an unofficial Minecraft Forge 1.20.1 port maintained
+  by [tatuto-riku](https://github.com/tatuto-riku).
+- Upstream contributors and translators remain credited by the original
+  project history and bundled resources.
 
 ## Support
-Discord : RedLime#0817\
-Can I donate for u : Sure, why not. [here is my ko-fi](https://ko-fi.com/redlimerl)
 
-## Contributors
-- [Void_X_Walker](https://github.com/VoidXWalker) - Porting 1.8.9 [[Support]](https://ko-fi.com/voidxwalker)
-- [KingContaria](https://github.com/KingContaria) - Fixed some crashes
-- [xiaolin](https://github.com/liuzhengjin), [Crsuh2er0](https://github.com/Crsuh2er0) - Support Chinese language
-- [Gregor0410](https://github.com/Gregor0410), [Wurgo](https://github.com/wurgo) - English texts grammar correction
+Do not request support for this port through the official SpeedRunIGT support
+channels. Problems specific to the Forge port should be reported in this
+repository's [issue tracker](https://github.com/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port/issues).
 
-## API Document for Devs
-- [API Docs](https://github.com/RedLime/SpeedRunIGT/wiki/SpeedRunIGT-API-Document)
+## License
+
+This project is available under the [MIT License](LICENSE). The original
+copyright notice is retained.

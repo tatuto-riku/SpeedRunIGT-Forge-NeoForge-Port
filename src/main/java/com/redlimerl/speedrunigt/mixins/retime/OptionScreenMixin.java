@@ -13,7 +13,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(OptionsScreen.class)
 public class OptionScreenMixin {
 
-    @Inject(method = "method_39487", remap = false, at = @At("TAIL"))
+    @Inject(
+            method = "method_39487(Lnet/minecraft/client/MinecraftClient;Lnet/minecraft/client/gui/widget/CyclingButtonWidget;Lnet/minecraft/world/Difficulty;)V",
+            at = @At("TAIL")
+    )
     private static void onChangeDifficulty(MinecraftClient minecraftClient, CyclingButtonWidget<?> cyclingButtonWidget, Difficulty difficulty, CallbackInfo ci) {
         InGameTimerUtils.CHANGED_OPTIONS.add(cyclingButtonWidget);
     }

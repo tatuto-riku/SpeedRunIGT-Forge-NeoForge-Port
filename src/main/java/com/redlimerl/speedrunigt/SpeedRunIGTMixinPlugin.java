@@ -1,6 +1,7 @@
 package com.redlimerl.speedrunigt;
 
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLLoader;
+import net.minecraftforge.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -10,8 +11,9 @@ import java.util.Set;
 
 public class SpeedRunIGTMixinPlugin implements IMixinConfigPlugin {
 
-    private boolean isUsingMod(String modid) {
-        return FabricLoader.getInstance().getModContainer(modid).isPresent();
+    private boolean isUsingMod(String modId) {
+        LoadingModList loadingMods = FMLLoader.getLoadingModList();
+        return loadingMods != null && loadingMods.getModFileById(modId) != null;
     }
 
     @Override
@@ -24,7 +26,11 @@ public class SpeedRunIGTMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        return !targetClassName.startsWith("me.jellysquid.mods.sodium") || this.isUsingMod("sodium");
+        // Forge 1.20.1 Embeddium and Rubidium both retain Sodium's package for
+        // OptionImpl, so the upstream integration works for either fork.
+        return !targetClassName.startsWith("me.jellysquid.mods.sodium")
+                || this.isUsingMod("embeddium")
+                || this.isUsingMod("rubidium");
     }
 
     @Override

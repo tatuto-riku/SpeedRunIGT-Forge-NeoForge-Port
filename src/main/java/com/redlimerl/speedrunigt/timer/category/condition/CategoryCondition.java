@@ -9,8 +9,7 @@ import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.api.CategoryConditionRegisterHelper;
 import com.redlimerl.speedrunigt.timer.InGameTimerUtils;
 import com.redlimerl.speedrunigt.timer.category.InvalidCategoryException;
-import net.fabricmc.loader.api.SemanticVersion;
-import net.fabricmc.loader.api.metadata.version.VersionPredicate;
+import com.redlimerl.speedrunigt.utils.VersionHelper;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -93,7 +92,7 @@ public class CategoryCondition implements Serializable {
                 for (JsonElement jsonCondition : jsonConditions) {
                     JsonObject jsonObject = jsonCondition.getAsJsonObject();
                     if (jsonObject.has("version") &&
-                            !VersionPredicate.parse(jsonObject.get("version").getAsString()).test(SemanticVersion.parse(InGameTimerUtils.getMinecraftVersion()))) {
+                            !VersionHelper.matches(jsonObject.get("version").getAsString(), InGameTimerUtils.getMinecraftVersion())) {
                         continue;
                     }
                     andConditions.conditions.add(getConditionType(jsonCondition.getAsJsonObject()));

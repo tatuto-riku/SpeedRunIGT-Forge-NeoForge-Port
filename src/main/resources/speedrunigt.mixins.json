@@ -1,5 +1,7 @@
 {
   "required": true,
+  "minVersion": "0.8.5",
+  "refmap": "SpeedRunIGT-refmap.json",
   "package": "com.redlimerl.speedrunigt.mixins",
   "plugin": "com.redlimerl.speedrunigt.SpeedRunIGTMixinPlugin",
   "compatibilityLevel": "JAVA_17",
@@ -10,7 +12,6 @@
     "SeedCommandMixin",
     "ServerStatHandlerMixin",
     "ServerWorldMixin",
-    "access.GameMenuScreenAccessor",
     "access.ServerStatHandlerAccessor",
     "coop.PlayerManagerMixin",
     "coop.TimeCommandMixin",
@@ -26,12 +27,11 @@
     "KeyBindingMixin",
     "MinecraftClientMixin",
     "MouseMixin",
+    "access.GameMenuScreenAccessor",
     "access.FontManagerAccessor",
     "access.MinecraftClientAccessor",
     "access.MinecraftClientAccessorForAttack",
     "access.WorldRendererAccessor",
-    "keybinding.GameOptionsMixin",
-    "keybinding.KeyBindingAccessor",
     "network.ClientPlayNetworkHandlerMixin",
     "retime.OptionButtonWidgetMixin",
     "retime.OptionScreenMixin",
@@ -46,9 +46,7 @@
     "timeline.SoundSystemMixin",
     "translate.TranslationStorageMixin"
   ],
-  "server": [
-    "server.DedicatedServerMixin"
-  ],
+  "server": [],
   "injectors": {
     "defaultRequire": 1
   }
