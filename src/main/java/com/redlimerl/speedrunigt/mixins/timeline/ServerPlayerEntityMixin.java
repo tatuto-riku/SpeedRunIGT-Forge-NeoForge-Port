@@ -1,6 +1,5 @@
 package com.redlimerl.speedrunigt.mixins.timeline;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.authlib.GameProfile;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.instance.GameInstance;
@@ -18,8 +17,8 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ITeleporter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -44,28 +43,31 @@ public abstract class ServerPlayerEntityMixin extends PlayerEntity {
     private RegistryKey<World> beforeWorld = null;
     private Vec3d lastPortalPos = null;
 
-    @Inject(method = "moveToWorld", at = @At("HEAD"))
-    public void onChangeDimension(ServerWorld destination, CallbackInfoReturnable<Entity> cir) {
+    @Inject(method = "changeDimension", at = @At("HEAD"))
+    public void onChangeDimension(ServerWorld destination, ITeleporter teleporter, CallbackInfoReturnable<Entity> cir) {
         beforeWorld = this.getServerWorld().getRegistryKey();
         lastPortalPos = this.getPos();
         InGameTimerUtils.IS_CAN_WAIT_WORLD_LOAD = !InGameTimer.getInstance().isCoop() && InGameTimer.getInstance().getCategory() == RunCategories.ANY;
     }
 
-    @Inject(method = "moveToWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;onPlayerChangeDimension(Lnet/minecraft/server/network/ServerPlayerEntity;)V", shift = At.Shift.AFTER))
-    public void onChangedDimension(ServerWorld destination, CallbackInfoReturnable<Entity> cir, @Local TeleportTarget target) {
+    @Inject(method = "changeDimension", at = @At("RETURN"))
+    public void onChangedDimension(ServerWorld destination, ITeleporter teleporter, CallbackInfoReturnable<Entity> cir) {
+        if (cir.getReturnValue() == null) return;
+
         RegistryKey<World> newRegistryKey = this.getWorld().getRegistryKey();
+        Vec3d targetPosition = this.getPos();
 
         InGameTimer timer = InGameTimer.getInstance();
         if (timer.getStatus() != TimerStatus.NONE) {
             if (beforeWorld == World.OVERWORLD && newRegistryKey == World.NETHER) {
                 if (!timer.isCoop() && InGameTimer.getInstance().getCategory() == RunCategories.ANY)
-                    InGameTimerUtils.IS_CAN_WAIT_WORLD_LOAD = InGameTimerUtils.isLoadableBlind(World.NETHER, target.position.add(0, 0, 0), lastPortalPos.add(0, 0, 0));
+                    InGameTimerUtils.IS_CAN_WAIT_WORLD_LOAD = InGameTimerUtils.isLoadableBlind(World.NETHER, targetPosition, lastPortalPos);
             }
 
             if (beforeWorld == World.NETHER && newRegistryKey == World.OVERWORLD) {
                 // doing this early, so we can use the portal pos list for the portal number
                 int portalIndex = InGameTimerUtils.isBlindTraveled(this.lastPortalPos);
-                boolean isNewPortal = InGameTimerUtils.isLoadableBlind(World.OVERWORLD, this.lastPortalPos.add(0, 0, 0), target.position.add(0, 0, 0));
+                boolean isNewPortal = InGameTimerUtils.isLoadableBlind(World.OVERWORLD, this.lastPortalPos, targetPosition);
                 if (this.isEnoughTravel()) {
                     int portalNum = InGameTimerUtils.getPortalNumber(this.lastPortalPos);
                     SpeedRunIGT.debug("Portal number: " + portalNum);

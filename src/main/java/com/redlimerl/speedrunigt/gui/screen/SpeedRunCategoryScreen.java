@@ -9,8 +9,6 @@ import com.redlimerl.speedrunigt.timer.TimerStatus;
 import com.redlimerl.speedrunigt.timer.category.CustomCategoryManager;
 import com.redlimerl.speedrunigt.timer.category.RunCategory;
 import com.redlimerl.speedrunigt.utils.ButtonWidgetHelper;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
@@ -65,7 +63,6 @@ public class SpeedRunCategoryScreen extends Screen {
         super.render(drawContext, mouseX, mouseY, delta);
     }
 
-    @Environment(EnvType.CLIENT)
     class CategorySelectionListWidget extends ElementListWidget<CategorySelectionListWidget.CategoryEntry> {
         public CategorySelectionListWidget(MinecraftClient client) {
             super(client, SpeedRunCategoryScreen.this.width, SpeedRunCategoryScreen.this.height, 32, SpeedRunCategoryScreen.this.height - 55, 24);
@@ -78,7 +75,6 @@ public class SpeedRunCategoryScreen extends Screen {
             return super.getScrollbarPositionX() + 30;
         }
 
-        @Environment(EnvType.CLIENT)
         public class CategoryEntry extends ElementListWidget.Entry<CategoryEntry> {
 
             private final ArrayList<ClickableWidget> children = new ArrayList<>();

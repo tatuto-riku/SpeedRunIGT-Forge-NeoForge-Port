@@ -10,8 +10,6 @@ import com.redlimerl.speedrunigt.option.SpeedRunOptions.TimerDecoration;
 import com.redlimerl.speedrunigt.option.SpeedRunOptions.TimerDisplayAlign;
 import com.redlimerl.speedrunigt.timer.category.RunCategories;
 import com.redlimerl.speedrunigt.timer.running.RunType;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.MutableText;
@@ -21,7 +19,6 @@ import net.minecraft.util.math.ColorHelper;
 
 import java.util.HashMap;
 
-@Environment(EnvType.CLIENT)
 public class TimerDrawer {
 
     public enum PositionType {

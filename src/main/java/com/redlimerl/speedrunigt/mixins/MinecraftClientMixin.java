@@ -115,7 +115,7 @@ public abstract class MinecraftClientMixin {
     /**
      * Add import font system
      */
-    @Inject(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/render/debug/DebugRenderer;<init>(Lnet/minecraft/client/MinecraftClient;)V", shift = At.Shift.BEFORE))
+    @Inject(method = "<init>", at = @At("RETURN"))
     public void onInit(RunArgs args, CallbackInfo ci) {
         this.resourceManager.registerReloader(new SinglePreparationResourceReloader<Map<Identifier, List<Font>>>() {
             @Override

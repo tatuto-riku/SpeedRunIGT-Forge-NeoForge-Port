@@ -8,15 +8,16 @@ import com.redlimerl.speedrunigt.timer.packet.TimerPacketUtils;
 import com.redlimerl.speedrunigt.timer.packet.packets.TimerAchieveCriteriaPacket;
 import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.PlayerAdvancementTracker;
+import net.minecraft.advancement.criterion.Criterion;
+import net.minecraft.advancement.criterion.CriterionConditions;
 import net.minecraft.server.ServerAdvancementLoader;
 import net.minecraft.server.network.ServerPlayerEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 import java.util.Map;
 
@@ -35,15 +36,14 @@ public abstract class PlayerAdvancementTrackerMixin {
         InGameTimer.getInstance().updateMoreData(7441, count);
     }
 
-    @ModifyArgs(method = "endTrackingCompleted", at = @At(value = "INVOKE", target = "Lnet/minecraft/advancement/criterion/Criterion$ConditionsContainer;<init>(Lnet/minecraft/advancement/criterion/CriterionConditions;Lnet/minecraft/advancement/Advancement;Ljava/lang/String;)V"))
-    private void getCriteria(Args args) {
-        Advancement advancement = args.get(1);
-        String criteriaKey = args.get(2);
-
+    @Redirect(method = "endTrackingCompleted", at = @At(value = "NEW", target = "net/minecraft/advancement/criterion/Criterion$ConditionsContainer"))
+    private Criterion.ConditionsContainer<?> getCriteria(CriterionConditions conditions, Advancement advancement, String criteriaKey) {
         Map<String, TimerAdvancementTracker.AdvancementTrack> advancements = InGameTimer.getInstance().getAdvancementsTracker().getAdvancements();
         if (advancements.containsKey(advancement.getId().toString())) {
             TimerAdvancementTracker.AdvancementTrack track = advancements.get(advancement.getId().toString());
-            if (track.isComplete() || track.isCompletedCriteria(criteriaKey)) return;
+            if (track.isComplete() || track.isCompletedCriteria(criteriaKey)) {
+                return new Criterion.ConditionsContainer<>(conditions, advancement, criteriaKey);
+            }
         }
 
         InGameTimer timer = InGameTimer.getInstance();
@@ -52,5 +52,7 @@ public abstract class PlayerAdvancementTrackerMixin {
             timer.tryInsertNewAdvancement(advancement.getId().toString(), criteriaKey, advancement.getDisplay() != null);
             if (timer.isCoop()) TimerPacketUtils.sendServer2ClientPacket(this.owner.server, new TimerAchieveCriteriaPacket(advancement.getId().toString(), criteriaKey, advancement.getDisplay() != null));
         }
+
+        return new Criterion.ConditionsContainer<>(conditions, advancement, criteriaKey);
     }
 }

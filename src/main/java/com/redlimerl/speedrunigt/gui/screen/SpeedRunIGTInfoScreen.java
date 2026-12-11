@@ -21,7 +21,7 @@ public class SpeedRunIGTInfoScreen extends Screen {
     private ButtonWidget update;
 
     public SpeedRunIGTInfoScreen(Screen parent) {
-        super(Text.translatable("speedrunigt.title"));
+        super(Text.translatable("speedrunigt.port.title"));
         this.parent = parent;
     }
 
@@ -29,13 +29,16 @@ public class SpeedRunIGTInfoScreen extends Screen {
     protected void init() {
         checkUpdate();
         assert client != null;
-        update = addDrawableChild(ButtonWidgetHelper.create(width / 2 - 155, height - 104, 150, 20, Text.translatable("speedrunigt.menu.download_update"), (ButtonWidget button) -> Util.getOperatingSystem().open(UPDATE_URL)));
+        update = addDrawableChild(ButtonWidgetHelper.create(width / 2 - 155, height - 104, 150, 20, Text.translatable("speedrunigt.menu.download_port_update"), (ButtonWidget button) -> Util.getOperatingSystem().open(UPDATE_URL)));
         update.active = false;
-        addDrawableChild(ButtonWidgetHelper.create(width / 2 + 5, height - 104, 150, 20, Text.translatable("speedrunigt.menu.latest_change_log"), (ButtonWidget button) -> Util.getOperatingSystem().open("https://github.com/RedLime/SpeedRunIGT/releases/latest")));
+        addDrawableChild(ButtonWidgetHelper.create(width / 2 + 5, height - 104, 150, 20, Text.translatable("speedrunigt.menu.port_releases"), (ButtonWidget button) -> Util.getOperatingSystem().open(SpeedRunIGT.PORT_RELEASES_URL)));
 
-        addDrawableChild(ButtonWidgetHelper.create(width / 2 - 155, height - 80, 150, 20, Text.translatable("speedrunigt.menu.open_github_repo"), (ButtonWidget button) -> Util.getOperatingSystem().open("https://github.com/RedLime/SpeedRunIGT/")));
-        addDrawableChild(ButtonWidgetHelper.create(width / 2 + 5, height - 80, 150, 20, Text.translatable("speedrunigt.menu.open_support_page"), (ButtonWidget button) -> Util.getOperatingSystem().open("https://ko-fi.com/redlimerl")));
-        addDrawableChild(ButtonWidgetHelper.create(width / 2 - 100, height - 40, 200, 20, ScreenTexts.BACK, (ButtonWidget button) -> client.setScreen(parent)));
+        addDrawableChild(ButtonWidgetHelper.create(width / 2 - 155, height - 80, 150, 20, Text.translatable("speedrunigt.menu.port_repository"), (ButtonWidget button) -> Util.getOperatingSystem().open(SpeedRunIGT.PORT_REPOSITORY_URL)));
+        addDrawableChild(ButtonWidgetHelper.create(width / 2 + 5, height - 80, 150, 20, Text.translatable("speedrunigt.menu.report_port_issue"), (ButtonWidget button) -> Util.getOperatingSystem().open(SpeedRunIGT.PORT_ISSUES_URL)));
+
+        addDrawableChild(ButtonWidgetHelper.create(width / 2 - 155, height - 56, 150, 20, Text.translatable("speedrunigt.menu.original_project"), (ButtonWidget button) -> Util.getOperatingSystem().open(SpeedRunIGT.UPSTREAM_REPOSITORY_URL)));
+        addDrawableChild(ButtonWidgetHelper.create(width / 2 + 5, height - 56, 150, 20, Text.translatable("speedrunigt.menu.original_support"), (ButtonWidget button) -> Util.getOperatingSystem().open(SpeedRunIGT.UPSTREAM_SUPPORT_URL)));
+        addDrawableChild(ButtonWidgetHelper.create(width / 2 - 100, height - 28, 200, 20, ScreenTexts.BACK, (ButtonWidget button) -> client.setScreen(parent)));
     }
 
     @Override
@@ -45,18 +48,21 @@ public class SpeedRunIGTInfoScreen extends Screen {
         drawContext.getMatrices().scale(1.5F, 1.5F, 1.5F);
         drawContext.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 3, 15, 16777215);
         drawContext.getMatrices().pop();
-        drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Made by RedLime"), this.width / 2, 50, 16777215);
-        drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Discord : RedLime#0817"), this.width / 2, 62, 16777215);
+        drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("speedrunigt.info.unofficial_port").formatted(Formatting.YELLOW), this.width / 2, 48, 16777215);
+        drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("speedrunigt.info.original_author", "RedLime"), this.width / 2, 62, 16777215);
+        drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("speedrunigt.info.port_maintainer", "tatuto-riku"), this.width / 2, 74, 16777215);
         drawContext.drawCenteredTextWithShadow(this.textRenderer,
-                Text.literal("Version : "+ SpeedRunIGT.MOD_VERSION.split("\\+")[0]), this.width / 2, 78, 16777215);
+                Text.translatable("speedrunigt.info.version", SpeedRunIGT.MOD_VERSION), this.width / 2, 88, 16777215);
+        drawContext.drawCenteredTextWithShadow(this.textRenderer,
+                Text.translatable("speedrunigt.info.environment"), this.width / 2, 100, 16777215);
         if (UPDATE_STATUS != UpdateStatus.NONE) {
             if (UPDATE_STATUS == UpdateStatus.OUTDATED) {
                 update.active = true;
-                drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.literal("Updated Version : "+ UPDATE_VERSION).formatted(Formatting.YELLOW), this.width / 2, 88, 16777215);
+                drawContext.drawCenteredTextWithShadow(this.textRenderer, Text.translatable("speedrunigt.info.available_version", UPDATE_VERSION).formatted(Formatting.YELLOW), this.width / 2, 112, 16777215);
             }
             drawContext.drawCenteredTextWithShadow(this.textRenderer,
                     Text.translatable("speedrunigt.message.update."+UPDATE_STATUS.name().toLowerCase(Locale.ROOT)),
-                    this.width / 2, 116, 16777215);
+                    this.width / 2, 124, 16777215);
         }
 
         super.render(drawContext, mouseX, mouseY, delta);

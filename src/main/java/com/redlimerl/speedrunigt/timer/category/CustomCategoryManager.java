@@ -5,8 +5,7 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.timer.InGameTimerUtils;
-import net.fabricmc.loader.api.SemanticVersion;
-import net.fabricmc.loader.api.metadata.version.VersionPredicate;
+import com.redlimerl.speedrunigt.utils.VersionHelper;
 import org.apache.commons.io.FileUtils;
 
 import java.io.File;
@@ -37,7 +36,7 @@ public class CustomCategoryManager {
             try {
                 JsonObject jsonObject = JsonParser.parseString(FileUtils.readFileToString(file, StandardCharsets.UTF_8)).getAsJsonObject();
 
-                if (!VersionPredicate.parse(jsonObject.get("version").getAsString()).test(SemanticVersion.parse(InGameTimerUtils.getMinecraftVersion()))) {
+                if (!VersionHelper.matches(jsonObject.get("version").getAsString(), InGameTimerUtils.getMinecraftVersion())) {
                     SpeedRunIGT.debug(String.format("Failed to add '%s' category file, it doesn't work for this version", file.getName()));
                     continue;
                 }

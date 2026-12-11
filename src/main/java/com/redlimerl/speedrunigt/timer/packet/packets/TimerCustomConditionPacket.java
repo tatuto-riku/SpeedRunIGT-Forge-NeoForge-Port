@@ -6,8 +6,6 @@ import com.redlimerl.speedrunigt.timer.InGameTimer;
 import com.redlimerl.speedrunigt.timer.category.condition.CategoryCondition;
 import com.redlimerl.speedrunigt.timer.packet.TimerPacket;
 import com.redlimerl.speedrunigt.timer.packet.TimerPacketBuf;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
@@ -28,7 +26,6 @@ public class TimerCustomConditionPacket extends TimerPacket {
         this.sendCondition = condition;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     protected TimerPacketBuf convertClient2ServerPacket(TimerPacketBuf buf, MinecraftClient client) {
         if (this.sendCondition != null) buf.writeString(this.sendCondition.getName());
@@ -51,7 +48,6 @@ public class TimerCustomConditionPacket extends TimerPacket {
         return buf;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void receiveServer2ClientPacket(TimerPacketBuf buf, MinecraftClient client) {
         this.timerCondition(buf);

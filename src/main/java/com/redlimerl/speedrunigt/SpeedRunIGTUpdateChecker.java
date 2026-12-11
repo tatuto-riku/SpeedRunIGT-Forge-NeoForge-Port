@@ -3,9 +3,7 @@ package com.redlimerl.speedrunigt;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.fabricmc.loader.api.SemanticVersion;
-import net.fabricmc.loader.api.VersionParsingException;
-import net.fabricmc.loader.impl.util.version.VersionPredicateParser;
+import com.redlimerl.speedrunigt.utils.VersionHelper;
 
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -24,7 +22,7 @@ public class SpeedRunIGTUpdateChecker {
         }
         new Thread(() -> {
             try {
-                URL u = new URL("https://api.github.com/repos/RedLime/SpeedRunIGT/releases");
+                URL u = new URL("https://api.github.com/repos/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port/releases");
                 HttpURLConnection c = (HttpURLConnection) u.openConnection();
 
                 c.setConnectTimeout(10000);
@@ -41,14 +39,14 @@ public class SpeedRunIGTUpdateChecker {
                             for (JsonElement asset : versionData.get("assets").getAsJsonArray()) {
                                 JsonObject assetData = asset.getAsJsonObject();
                                 String versionName = assetData.get("name").getAsString();
-                                String targetVersionName = versionName.split("\\+")[0].split("-")[1];
+                                String targetVersionName = extractVersion(versionName);
                                 String currentVersionName = SpeedRunIGT.MOD_VERSION.split("\\+")[0];
                                 String currentMCVersionName = SpeedRunIGT.MOD_VERSION.split("\\+")[1];
-                                if (versionName.endsWith(currentMCVersionName + ".jar") &&
+                                if (targetVersionName != null && versionName.endsWith(currentMCVersionName + ".jar") &&
                                         isOutdatedVersion(targetVersionName, currentVersionName) && isOutdatedVersion(targetVersionName, UPDATE_VERSION)) {
                                     UPDATE_STATUS = UpdateStatus.OUTDATED;
                                     UPDATE_URL = assetData.get("browser_download_url").getAsString();
-                                    UPDATE_VERSION = assetData.get("name").getAsString().split("\\+")[0].split("-")[1];
+                                    UPDATE_VERSION = targetVersionName;
                                 }
                             }
                         }
@@ -64,7 +62,31 @@ public class SpeedRunIGTUpdateChecker {
         }).start();
     }
 
-    private static boolean isOutdatedVersion(String foundVersion, String currentVersion) throws VersionParsingException {
-        return VersionPredicateParser.parse("<"+foundVersion).test(SemanticVersion.parse(currentVersion));
+    private static boolean isOutdatedVersion(String foundVersion, String currentVersion) {
+        int baseComparison = VersionHelper.compare(baseVersion(currentVersion), baseVersion(foundVersion));
+        if (baseComparison != 0) return baseComparison < 0;
+        return forgeRevision(currentVersion) < forgeRevision(foundVersion);
+    }
+
+    private static String extractVersion(String assetName) {
+        String prefix = "SpeedRunIGT-";
+        int minecraftSeparator = assetName.indexOf('+');
+        if (!assetName.startsWith(prefix) || minecraftSeparator <= prefix.length()) return null;
+        return assetName.substring(prefix.length(), minecraftSeparator);
+    }
+
+    private static String baseVersion(String version) {
+        int forgeSuffix = version.indexOf("-forge.");
+        return forgeSuffix < 0 ? version : version.substring(0, forgeSuffix);
+    }
+
+    private static int forgeRevision(String version) {
+        int forgeSuffix = version.indexOf("-forge.");
+        if (forgeSuffix < 0) return 0;
+        try {
+            return Integer.parseInt(version.substring(forgeSuffix + "-forge.".length()));
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
     }
 }

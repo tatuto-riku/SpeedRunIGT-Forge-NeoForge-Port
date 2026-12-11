@@ -8,25 +8,25 @@ import com.redlimerl.speedrunigt.timer.category.RunCategories;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import java.util.Map;
+import java.util.Arrays;
 import java.util.Objects;
 
 @Mixin(KeyBinding.class)
 public abstract class KeyBindingMixin {
 
-    @Shadow @Final private static Map<InputUtil.Key, KeyBinding> KEY_TO_BINDINGS;
-
     @Inject(method = "setKeyPressed", at = @At("TAIL"))
     private static void onPress(InputUtil.Key key, boolean pressed, CallbackInfo ci) {
         InGameTimer timer = InGameTimer.getInstance();
-        KeyBinding keyBinding = KEY_TO_BINDINGS.get(key);
+        MinecraftClient client = MinecraftClient.getInstance();
+        KeyBinding keyBinding = client.options == null ? null : Arrays.stream(client.options.allKeys)
+                .filter(binding -> binding.getKey().equals(key))
+                .findFirst()
+                .orElse(null);
         if (timer.getStatus() == TimerStatus.NONE || timer.getStatus() == TimerStatus.COMPLETED_LEGACY) return;
         if (keyBinding != null && pressed) {
             if (InGameTimerClientUtils.isFocusedClick() &&

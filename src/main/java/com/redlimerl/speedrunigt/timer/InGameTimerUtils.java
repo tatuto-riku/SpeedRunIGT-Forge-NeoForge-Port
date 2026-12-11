@@ -8,13 +8,13 @@ import com.google.gson.JsonObject;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.mixins.access.ServerStatHandlerAccessor;
 import com.redlimerl.speedrunigt.option.SpeedRunOption;
+import com.redlimerl.speedrunigt.platform.ForgePlatform;
 import com.redlimerl.speedrunigt.option.SpeedRunOptions;
 import com.redlimerl.speedrunigt.timer.category.InvalidCategoryException;
 import com.redlimerl.speedrunigt.timer.logs.TimerPauseLog;
 import com.redlimerl.speedrunigt.timer.logs.TimerTimeline;
 import com.redlimerl.speedrunigt.timer.running.RunPortalPos;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.SharedConstants;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.BlockItem;
@@ -52,9 +52,9 @@ public class InGameTimerUtils {
         Path path;
         if (SpeedRunIGT.IS_CLIENT_SIDE) {
             if (worldName == null || worldName.isEmpty()) return null;
-            path = FabricLoader.getInstance().getGameDir().resolve("saves").resolve(worldName);
+            path = ForgePlatform.gameDir().resolve("saves").resolve(worldName);
         } else {
-            path = FabricLoader.getInstance().getGameDir().resolve("world");
+            path = ForgePlatform.gameDir().resolve("world");
         }
 
         File worldFolder = path.toFile();
@@ -210,12 +210,7 @@ public class InGameTimerUtils {
     }
 
     public static String getMinecraftVersion() {
-        Optional<ModContainer> mcContainer = FabricLoader.getInstance().getModContainer("minecraft");
-        if (mcContainer.isPresent()) {
-            ModContainer mc = mcContainer.get();
-            return mc.getMetadata().getVersion().getFriendlyString();
-        }
-        return "unknown";
+        return SharedConstants.getGameVersion().getName();
     }
 
     public static boolean isLoadableBlind(RegistryKey<World> worldKey, Vec3d netherPos, Vec3d overPos) {

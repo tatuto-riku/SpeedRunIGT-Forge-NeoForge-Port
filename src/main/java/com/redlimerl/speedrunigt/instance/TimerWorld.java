@@ -5,8 +5,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.events.EventRepository;
+import com.redlimerl.speedrunigt.platform.ForgePlatform;
 import com.redlimerl.speedrunigt.timer.InGameTimer;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.GameVersion;
 import net.minecraft.SharedConstants;
 
@@ -24,7 +24,7 @@ public class TimerWorld {
 
     TimerWorld(Path worldFolderPath, Path globalEventsPath) {
         this.worldFolderPath = worldFolderPath;
-        this.mods = FabricLoader.getInstance().getAllMods().stream().map(mod -> mod.getMetadata().getId()).collect(Collectors.toList());
+        this.mods = ForgePlatform.loadedModIds();
         this.version = SharedConstants.getGameVersion();
         this.eventRepository = new EventRepository(this, this.worldFolderPath.resolve(EVENT_LOG_FILE_NAME), globalEventsPath);
     }

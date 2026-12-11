@@ -5,61 +5,56 @@ import com.redlimerl.speedrunigt.api.SpeedRunIGTApi;
 import com.redlimerl.speedrunigt.impl.OptionButtonsImpl;
 import com.redlimerl.speedrunigt.instance.GameInstance;
 import com.redlimerl.speedrunigt.option.SpeedRunOption;
+import com.redlimerl.speedrunigt.platform.ForgeExtensionLoader;
 import com.redlimerl.speedrunigt.timer.TimerDrawer;
 import com.redlimerl.speedrunigt.utils.FontUtils;
-import com.redlimerl.speedrunigt.utils.KeyBindingRegistry;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.loader.api.FabricLoader;
-import net.fabricmc.loader.api.entrypoint.EntrypointContainer;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Collection;
 
-public class SpeedRunIGTClient implements ClientModInitializer {
+public class SpeedRunIGTClient {
     public static TimerDrawer TIMER_DRAWER = new TimerDrawer(true);
 
     public static KeyBinding timerResetKeyBinding;
     public static KeyBinding timerStopKeyBinding;
     public static boolean isInitialized = false;
 
-    @Override
-    public void onInitializeClient() {
+    public static void initializeClient() {
         // init default option buttons
         SpeedRunOption.addOptionButtonFactories(new OptionButtonsImpl().createOptionButtons().toArray(new OptionButtonFactory[0]));
 
-        // Registry API's
-        for (EntrypointContainer<SpeedRunIGTApi> entryPoint : FabricLoader.getInstance().getEntrypointContainers("speedrunigt", SpeedRunIGTApi.class)) {
-            SpeedRunIGTApi api = entryPoint.getEntrypoint();
+        // Register client option controls supplied by Forge API extensions.
+        for (ForgeExtensionLoader.Extension extension : SpeedRunIGT.API_EXTENSIONS) {
+            SpeedRunIGTApi api = extension.api();
 
-            // Registry single option button
             OptionButtonFactory singleFactory = api.createOptionButton();
             if (singleFactory != null) SpeedRunOption.addOptionButtonFactories(singleFactory);
 
-            // Registry multiple option buttons
-            Collection<OptionButtonFactory> multipleFactory = api.createOptionButtons();
-            if (multipleFactory != null) SpeedRunOption.addOptionButtonFactories(multipleFactory.toArray(new OptionButtonFactory[0]));
-
-            SpeedRunIGT.API_PROVIDERS.add(entryPoint.getProvider());
+            Collection<OptionButtonFactory> multipleFactories = api.createOptionButtons();
+            if (multipleFactories != null) {
+                SpeedRunOption.addOptionButtonFactories(multipleFactories.toArray(new OptionButtonFactory[0]));
+            }
         }
 
         // End initializing
         isInitialized = true;
 
         // Key Bindings initialize
-        timerResetKeyBinding = KeyBindingRegistry.registerKeyBinding(new KeyBinding(
+        timerResetKeyBinding = new KeyBinding(
                 "speedrunigt.controls.start_timer",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_U,
                 "speedrunigt.title.options"
-        ));
-        timerStopKeyBinding = KeyBindingRegistry.registerKeyBinding(new KeyBinding(
+        );
+        timerStopKeyBinding = new KeyBinding(
                 "speedrunigt.controls.stop_timer",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_I,
                 "speedrunigt.title.options"
-        ));
+        );
 
         // Add default fonts
         FontUtils.copyDefaultFonts();
@@ -67,5 +62,10 @@ public class SpeedRunIGTClient implements ClientModInitializer {
         SpeedRunIGT.IS_CLIENT_SIDE = true;
 
         GameInstance.createInstance();
+    }
+
+    public static void registerKeyMappings(RegisterKeyMappingsEvent event) {
+        event.register(timerResetKeyBinding);
+        event.register(timerStopKeyBinding);
     }
 }

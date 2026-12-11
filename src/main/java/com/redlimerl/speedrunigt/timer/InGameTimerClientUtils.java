@@ -4,8 +4,6 @@ import com.redlimerl.speedrunigt.gui.screen.FailedCategoryInitScreen;
 import com.redlimerl.speedrunigt.mixins.access.MinecraftClientAccessorForAttack;
 import com.redlimerl.speedrunigt.mixins.access.WorldRendererAccessor;
 import com.redlimerl.speedrunigt.timer.category.InvalidCategoryException;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
@@ -13,7 +11,6 @@ import net.minecraft.stat.ServerStatHandler;
 import net.minecraft.stat.Stats;
 import org.jetbrains.annotations.Nullable;
 
-@Environment(EnvType.CLIENT)
 public class InGameTimerClientUtils {
 
     public static boolean canUnpauseTimer(boolean checkRender) {

@@ -11,7 +11,7 @@ import com.redlimerl.speedrunigt.option.SpeedRunOptions;
 import com.redlimerl.speedrunigt.timer.InGameTimer;
 import com.redlimerl.speedrunigt.utils.ButtonWidgetHelper;
 import com.redlimerl.speedrunigt.utils.TranslateHelper;
-import net.fabricmc.loader.api.ModContainer;
+import net.minecraftforge.fml.ModContainer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -40,9 +40,10 @@ public class OptionButtonsImpl implements SpeedRunIGTApi {
 
         factories.add(screen -> new OptionButtonFactory.Builder()
                 .setButtonWidget(
-                        ButtonWidgetHelper.create(0, 0, 150, 20, Text.literal("SpeedRunIGT Discord"),
+                        ButtonWidgetHelper.create(0, 0, 150, 20, Text.translatable("speedrunigt.option.original_discord"),
                                 (ButtonWidget button) -> Util.getOperatingSystem().open("https://discord.gg/7G2tfP7Xpe"))
                 )
+                .setToolTip(() -> I18n.translate("speedrunigt.option.original_discord.description"))
                 .setCategory("speedrunigt.option.category.general")
         );
 
@@ -224,7 +225,7 @@ public class OptionButtonsImpl implements SpeedRunIGTApi {
                             auto = 0;
                             extension.append("\n");
                         }
-                        extension.append(String.format("%s v%s,", provider.getMetadata().getName(), provider.getMetadata().getVersion()));
+                        extension.append(String.format("%s v%s,", provider.getModInfo().getDisplayName(), provider.getModInfo().getVersion()));
                     }
                     return extension.substring(0, extension.length() - 1);
                 })
@@ -430,7 +431,6 @@ public class OptionButtonsImpl implements SpeedRunIGTApi {
                 .setToolTip(() -> I18n.translate("speedrunigt.option.debug_mode.description"))
                 .setCategory("Debug")
         );
-
 
         if (Math.random() < 0.1) {
             factories.add(screen -> new OptionButtonFactory.Builder()
