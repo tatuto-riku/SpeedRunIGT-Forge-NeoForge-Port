@@ -43,7 +43,10 @@ public class SpeedRunIGTInfoScreen extends Screen {
 
     @Override
     public void render(DrawContext drawContext, int mouseX, int mouseY, float delta) {
-        this.renderBackground(drawContext, mouseX, mouseY, delta);
+        // Screen#render already draws and blurs the background on 1.21.1.
+        // Drawing the background here as well applied the second blur pass to
+        // the information text rendered between the two calls.
+        super.render(drawContext, mouseX, mouseY, delta);
         drawContext.getMatrices().push();
         drawContext.getMatrices().scale(1.5F, 1.5F, 1.5F);
         drawContext.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 3, 15, 16777215);
@@ -65,7 +68,6 @@ public class SpeedRunIGTInfoScreen extends Screen {
                     this.width / 2, 124, 16777215);
         }
 
-        super.render(drawContext, mouseX, mouseY, delta);
     }
 
     @Override
