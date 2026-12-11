@@ -6,7 +6,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a Forge-side {@link SpeedRunIGTApi} implementation for automatic
+ * Marks a NeoForge-side {@link SpeedRunIGTApi} implementation for automatic
  * discovery. The annotated class must have a public no-argument constructor.
  */
 @Retention(RetentionPolicy.RUNTIME)

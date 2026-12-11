@@ -3,8 +3,6 @@ package com.redlimerl.speedrunigt.timer.packet.packets;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.timer.InGameTimer;
 import com.redlimerl.speedrunigt.timer.packet.TimerPacket;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -39,7 +37,6 @@ public class TimerTimelinePacket extends TimerPacket<TimerTimelinePacket> {
         this.sendPacketToPlayers( server);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void receiveServer2ClientPacket(MinecraftClient client) {
         InGameTimer.getInstance().tryInsertNewTimeline(this.sendTimeline, false);

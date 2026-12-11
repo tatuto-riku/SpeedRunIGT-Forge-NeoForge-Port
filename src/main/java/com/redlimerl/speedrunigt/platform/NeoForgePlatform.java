@@ -1,20 +1,17 @@
 package com.redlimerl.speedrunigt.platform;
 
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Small boundary around Forge loader APIs. Keeping loader access here makes a
- * future NeoForge module substantially easier to add.
- */
-public final class ForgePlatform {
-    private ForgePlatform() {}
+/** Small boundary around NeoForge loader APIs. */
+public final class NeoForgePlatform {
+    private NeoForgePlatform() {}
 
     public static Path gameDir() {
         return FMLPaths.GAMEDIR.get();

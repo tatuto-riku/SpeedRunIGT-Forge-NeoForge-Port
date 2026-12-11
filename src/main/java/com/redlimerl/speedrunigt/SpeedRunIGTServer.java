@@ -1,8 +1,8 @@
 package com.redlimerl.speedrunigt;
 
 import com.redlimerl.speedrunigt.instance.GameInstance;
-import net.minecraftforge.event.server.ServerStartingEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStartingEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 public class SpeedRunIGTServer {
     public static void initializeServer() {

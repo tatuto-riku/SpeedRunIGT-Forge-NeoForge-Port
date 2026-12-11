@@ -1,35 +1,41 @@
 modLoader="javafml"
-loaderVersion="${forge_version}"
+loaderVersion="${loader_version}"
 license="MIT"
 issueTrackerURL="https://github.com/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port/issues"
 
 [[mods]]
 modId="speedrunigt"
 version="${version}"
-displayName="SpeedRunIGT Forge Port"
+displayName="SpeedRunIGT NeoForge Port"
 displayURL="https://github.com/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port"
 logoFile="assets/speedrunigt/icon.png"
 logoBlur=false
 credits="Original SpeedRunIGT created by RedLime"
-authors="RedLime (original author); tatuto-riku (Forge port)"
+authors="RedLime (original author); tatuto-riku (NeoForge port)"
 description='''
-An unofficial Minecraft Forge port of RedLime's SpeedRunIGT.
+An unofficial Minecraft NeoForge port of RedLime's SpeedRunIGT.
 Provides configurable in-game RTA/IGT timing, automatic run detection,
 speedrun categories, records, retiming, practice tools, and co-op timing.
-This release supports Forge 1.20.1. NeoForge support is planned.
+This release supports NeoForge 1.21.1.
 This is not an official release of the original project.
 '''
 
+[[mixins]]
+config="speedrunigt.mixins.json"
+
 [[dependencies.speedrunigt]]
-modId="forge"
-mandatory=true
-versionRange="${forge_version}"
+modId="neoforge"
+type="required"
+versionRange="${neoforge_version}"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.speedrunigt]]
 modId="minecraft"
-mandatory=true
-versionRange="[${minecraft_version},1.20.2)"
+type="required"
+versionRange="[${minecraft_version},1.21.2)"
 ordering="NONE"
 side="BOTH"
+
+[features.speedrunigt]
+javaVersion="[21,)"

@@ -4,7 +4,7 @@
   "refmap": "SpeedRunIGT-refmap.json",
   "package": "com.redlimerl.speedrunigt.mixins",
   "plugin": "com.redlimerl.speedrunigt.SpeedRunIGTMixinPlugin",
-  "compatibilityLevel": "JAVA_17",
+  "compatibilityLevel": "JAVA_21",
   "mixins": [
     "EndPortalBlockMixin",
     "LivingEntityMixin",

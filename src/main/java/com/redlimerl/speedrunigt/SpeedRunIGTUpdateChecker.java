@@ -42,7 +42,8 @@ public class SpeedRunIGTUpdateChecker {
                                 String targetVersionName = extractVersion(versionName);
                                 String currentVersionName = SpeedRunIGT.MOD_VERSION.split("\\+")[0];
                                 String currentMCVersionName = SpeedRunIGT.MOD_VERSION.split("\\+")[1];
-                                if (targetVersionName != null && versionName.endsWith(currentMCVersionName + ".jar") &&
+                                if (targetVersionName != null && targetVersionName.endsWith("-neoforge") &&
+                                        versionName.endsWith(currentMCVersionName + ".jar") &&
                                         isOutdatedVersion(targetVersionName, currentVersionName) && isOutdatedVersion(targetVersionName, UPDATE_VERSION)) {
                                     UPDATE_STATUS = UpdateStatus.OUTDATED;
                                     UPDATE_URL = assetData.get("browser_download_url").getAsString();
@@ -63,9 +64,7 @@ public class SpeedRunIGTUpdateChecker {
     }
 
     private static boolean isOutdatedVersion(String foundVersion, String currentVersion) {
-        int baseComparison = VersionHelper.compare(baseVersion(currentVersion), baseVersion(foundVersion));
-        if (baseComparison != 0) return baseComparison < 0;
-        return forgeRevision(currentVersion) < forgeRevision(foundVersion);
+        return VersionHelper.compare(baseVersion(currentVersion), baseVersion(foundVersion)) < 0;
     }
 
     private static String extractVersion(String assetName) {
@@ -76,17 +75,7 @@ public class SpeedRunIGTUpdateChecker {
     }
 
     private static String baseVersion(String version) {
-        int forgeSuffix = version.indexOf("-forge.");
-        return forgeSuffix < 0 ? version : version.substring(0, forgeSuffix);
-    }
-
-    private static int forgeRevision(String version) {
-        int forgeSuffix = version.indexOf("-forge.");
-        if (forgeSuffix < 0) return 0;
-        try {
-            return Integer.parseInt(version.substring(forgeSuffix + "-forge.".length()));
-        } catch (NumberFormatException ignored) {
-            return 0;
-        }
+        int neoForgeSuffix = version.indexOf("-neoforge");
+        return neoForgeSuffix < 0 ? version : version.substring(0, neoForgeSuffix);
     }
 }

@@ -8,7 +8,7 @@ import com.google.gson.JsonObject;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.mixins.access.ServerStatHandlerAccessor;
 import com.redlimerl.speedrunigt.option.SpeedRunOption;
-import com.redlimerl.speedrunigt.platform.ForgePlatform;
+import com.redlimerl.speedrunigt.platform.NeoForgePlatform;
 import com.redlimerl.speedrunigt.option.SpeedRunOptions;
 import com.redlimerl.speedrunigt.timer.category.InvalidCategoryException;
 import com.redlimerl.speedrunigt.timer.logs.TimerPauseLog;
@@ -51,9 +51,9 @@ public class InGameTimerUtils {
         Path path;
         if (SpeedRunIGT.IS_CLIENT_SIDE) {
             if (worldName == null || worldName.isEmpty()) return null;
-            path = ForgePlatform.gameDir().resolve("saves").resolve(worldName);
+            path = NeoForgePlatform.gameDir().resolve("saves").resolve(worldName);
         } else {
-            path = ForgePlatform.gameDir().resolve("world");
+            path = NeoForgePlatform.gameDir().resolve("world");
         }
 
         File worldFolder = path.toFile();

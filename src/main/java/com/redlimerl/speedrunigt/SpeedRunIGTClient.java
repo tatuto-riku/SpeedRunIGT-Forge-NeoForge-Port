@@ -5,12 +5,12 @@ import com.redlimerl.speedrunigt.api.SpeedRunIGTApi;
 import com.redlimerl.speedrunigt.impl.OptionButtonsImpl;
 import com.redlimerl.speedrunigt.instance.GameInstance;
 import com.redlimerl.speedrunigt.option.SpeedRunOption;
-import com.redlimerl.speedrunigt.platform.ForgeExtensionLoader;
+import com.redlimerl.speedrunigt.platform.NeoForgeExtensionLoader;
 import com.redlimerl.speedrunigt.timer.TimerDrawer;
 import com.redlimerl.speedrunigt.utils.FontUtils;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Collection;
@@ -26,8 +26,8 @@ public class SpeedRunIGTClient {
         // init default option buttons
         SpeedRunOption.addOptionButtonFactories(new OptionButtonsImpl().createOptionButtons().toArray(new OptionButtonFactory[0]));
 
-        // Register client option controls supplied by Forge API extensions.
-        for (ForgeExtensionLoader.Extension extension : SpeedRunIGT.API_EXTENSIONS) {
+        // Register client option controls supplied by NeoForge API extensions.
+        for (NeoForgeExtensionLoader.Extension extension : SpeedRunIGT.API_EXTENSIONS) {
             SpeedRunIGTApi api = extension.api();
 
             OptionButtonFactory singleFactory = api.createOptionButton();

@@ -2,10 +2,10 @@ package com.redlimerl.speedrunigt.platform;
 
 import com.redlimerl.speedrunigt.api.SpeedRunIGTApi;
 import com.redlimerl.speedrunigt.api.SpeedRunIGTEntrypoint;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.forgespi.language.IModInfo;
-import net.minecraftforge.forgespi.language.ModFileScanData;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforgespi.language.IModInfo;
+import net.neoforged.neoforgespi.language.ModFileScanData;
 import org.objectweb.asm.Type;
 
 import java.lang.reflect.Constructor;
@@ -15,12 +15,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Forge replacement for Fabric Loader's {@code speedrunigt} entrypoint. */
-public final class ForgeExtensionLoader {
+/** NeoForge replacement for Fabric Loader's {@code speedrunigt} entrypoint. */
+public final class NeoForgeExtensionLoader {
     private static final Type ENTRYPOINT_ANNOTATION = Type.getType(SpeedRunIGTEntrypoint.class);
     private static List<Extension> extensions;
 
-    private ForgeExtensionLoader() {}
+    private NeoForgeExtensionLoader() {}
 
     public static synchronized List<Extension> load() {
         if (extensions != null) return extensions;

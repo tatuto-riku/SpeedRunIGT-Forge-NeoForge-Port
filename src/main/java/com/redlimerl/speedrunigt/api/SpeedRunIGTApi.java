@@ -4,7 +4,7 @@ package com.redlimerl.speedrunigt.api;
 import com.google.common.collect.Maps;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.timer.category.RunCategory;
-import net.minecraftforge.fml.ModContainer;
+import net.neoforged.fml.ModContainer;
 
 import java.util.ArrayList;
 import java.util.Collection;

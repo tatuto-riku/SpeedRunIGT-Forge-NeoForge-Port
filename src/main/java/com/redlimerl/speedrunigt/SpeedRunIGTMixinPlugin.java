@@ -1,7 +1,7 @@
 package com.redlimerl.speedrunigt;
 
-import net.minecraftforge.fml.loading.FMLLoader;
-import net.minecraftforge.fml.loading.LoadingModList;
+import net.neoforged.fml.loading.FMLLoader;
+import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -26,11 +26,9 @@ public class SpeedRunIGTMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-        // Forge 1.20.1 Embeddium and Rubidium both retain Sodium's package for
-        // OptionImpl, so the upstream integration works for either fork.
+        // Embeddium retains Sodium's package for OptionImpl on NeoForge.
         return !targetClassName.startsWith("me.jellysquid.mods.sodium")
-                || this.isUsingMod("embeddium")
-                || this.isUsingMod("rubidium");
+                || this.isUsingMod("embeddium");
     }
 
     @Override

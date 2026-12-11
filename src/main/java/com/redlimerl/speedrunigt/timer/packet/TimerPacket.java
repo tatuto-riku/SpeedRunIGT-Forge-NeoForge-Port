@@ -1,8 +1,6 @@
 package com.redlimerl.speedrunigt.timer.packet;
 
 import com.redlimerl.speedrunigt.SpeedRunIGT;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -41,6 +39,5 @@ public abstract class TimerPacket<T extends CustomPayload> implements CustomPayl
 
     public abstract void receiveClient2ServerPacket(MinecraftServer server);
 
-    @Environment(EnvType.CLIENT)
     public abstract void receiveServer2ClientPacket(MinecraftClient client);
 }

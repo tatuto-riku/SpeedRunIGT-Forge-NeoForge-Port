@@ -3,7 +3,7 @@ package com.redlimerl.speedrunigt.option;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
 import com.redlimerl.speedrunigt.SpeedRunIGTClient;
 import com.redlimerl.speedrunigt.api.OptionButtonFactory;
-import com.redlimerl.speedrunigt.platform.ForgePlatform;
+import com.redlimerl.speedrunigt.platform.NeoForgePlatform;
 import com.redlimerl.speedrunigt.timer.InGameTimerUtils;
 import com.redlimerl.speedrunigt.timer.TimerDrawer;
 import net.minecraft.util.Identifier;
@@ -21,7 +21,7 @@ import java.util.List;
 public class SpeedRunOption {
     private static boolean isInit = false;
 
-    private static final Path oldConfigPath = ForgePlatform.configDir().resolve(SpeedRunIGT.MOD_ID);
+    private static final Path oldConfigPath = NeoForgePlatform.configDir().resolve(SpeedRunIGT.MOD_ID);
     public static final Path configPath = SpeedRunIGT.getMainPath().resolve("options.txt");
     public static final Path globalConfigPath;
     private static final Path useGlobalPath = SpeedRunIGT.getMainPath().resolve(".useglobaloption");

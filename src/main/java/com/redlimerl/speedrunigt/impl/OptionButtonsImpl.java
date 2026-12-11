@@ -11,7 +11,7 @@ import com.redlimerl.speedrunigt.option.SpeedRunOptions;
 import com.redlimerl.speedrunigt.timer.InGameTimer;
 import com.redlimerl.speedrunigt.utils.ButtonWidgetHelper;
 import com.redlimerl.speedrunigt.utils.TranslateHelper;
-import net.minecraftforge.fml.ModContainer;
+import net.neoforged.fml.ModContainer;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;

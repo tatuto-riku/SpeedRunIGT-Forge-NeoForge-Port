@@ -5,8 +5,6 @@ import com.redlimerl.speedrunigt.timer.InGameTimer;
 import com.redlimerl.speedrunigt.timer.category.RunCategory;
 import com.redlimerl.speedrunigt.timer.packet.TimerPacket;
 import com.redlimerl.speedrunigt.timer.running.RunType;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -68,7 +66,6 @@ public class TimerStartPacket extends TimerPacket<TimerStartPacket> {
         this.sendPacketToPlayers(server);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void receiveServer2ClientPacket(MinecraftClient client) {
         this.timerInit(client.isIntegratedServerRunning());

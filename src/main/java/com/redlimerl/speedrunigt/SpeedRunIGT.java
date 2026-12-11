@@ -8,8 +8,8 @@ import com.redlimerl.speedrunigt.api.SpeedRunIGTApi;
 import com.redlimerl.speedrunigt.impl.CategoryRegistryImpl;
 import com.redlimerl.speedrunigt.impl.ConditionsRegistryImpl;
 import com.redlimerl.speedrunigt.option.SpeedRunOption;
-import com.redlimerl.speedrunigt.platform.ForgeExtensionLoader;
-import com.redlimerl.speedrunigt.platform.ForgePlatform;
+import com.redlimerl.speedrunigt.platform.NeoForgeExtensionLoader;
+import com.redlimerl.speedrunigt.platform.NeoForgePlatform;
 import com.redlimerl.speedrunigt.timer.category.CustomCategoryManager;
 import com.redlimerl.speedrunigt.timer.category.RunCategory;
 import com.redlimerl.speedrunigt.timer.category.condition.CategoryCondition;
@@ -17,12 +17,11 @@ import com.redlimerl.speedrunigt.timer.packet.TimerPackets;
 import com.redlimerl.speedrunigt.utils.FontIdentifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.fml.ModContainer;
-import net.minecraftforge.fml.loading.FMLEnvironment;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.common.MinecraftForge;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
 import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -41,7 +40,7 @@ import java.util.List;
 public class SpeedRunIGT {
 
     public static final String MOD_ID = "speedrunigt";
-    public static final String PORT_NAME = "SpeedRunIGT Forge Port";
+    public static final String PORT_NAME = "SpeedRunIGT NeoForge Port";
     public static final String PORT_REPOSITORY_URL = "https://github.com/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port";
     public static final String PORT_ISSUES_URL = PORT_REPOSITORY_URL + "/issues";
     public static final String PORT_RELEASES_URL = PORT_REPOSITORY_URL + "/releases";
@@ -50,7 +49,7 @@ public class SpeedRunIGT {
     private static boolean isInitialized = false;
     public static boolean isInitialized() { return isInitialized; }
     public static boolean IS_CLIENT_SIDE = false;
-    public static boolean IS_DEBUG_MODE = ForgePlatform.isDevelopmentEnvironment();
+    public static boolean IS_DEBUG_MODE = NeoForgePlatform.isDevelopmentEnvironment();
     public static MinecraftServer DEDICATED_SERVER = null;
 
     public static String DEBUG_DATA = "";
@@ -62,13 +61,13 @@ public class SpeedRunIGT {
     public static final Path FONT_PATH = getGlobalPath().resolve("fonts");
 
     public static Path getMainPath() {
-        return ForgePlatform.gameDir().resolve(MOD_ID);
+        return NeoForgePlatform.gameDir().resolve(MOD_ID);
     }
     public static Path getGlobalPath() { return new File(System.getProperty("user.home").replace("\\", "/"), SpeedRunIGT.MOD_ID).toPath(); }
     public static Path getRecordsPath() { return getGlobalPath().resolve("records"); }
 
     public static final Set<ModContainer> API_PROVIDERS = Sets.newHashSet();
-    public static List<ForgeExtensionLoader.Extension> API_EXTENSIONS = List.of();
+    public static List<NeoForgeExtensionLoader.Extension> API_EXTENSIONS = List.of();
 
     static {
         getMainPath().toFile().mkdirs();
@@ -87,31 +86,30 @@ public class SpeedRunIGT {
         }
     }
 
-    public SpeedRunIGT() {
-        initialize();
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+    public SpeedRunIGT(IEventBus modBus, ModContainer container, Dist dist) {
+        modBus.addListener(TimerPackets::register);
+        initialize(container);
+        if (dist == Dist.CLIENT) {
             SpeedRunIGTClient.initializeClient();
-            FMLJavaModLoadingContext.get().getModEventBus().addListener(SpeedRunIGTClient::registerKeyMappings);
+            modBus.addListener(SpeedRunIGTClient::registerKeyMappings);
         } else {
             SpeedRunIGTServer.initializeServer();
-            MinecraftForge.EVENT_BUS.addListener(SpeedRunIGTServer::onServerStarting);
-            MinecraftForge.EVENT_BUS.addListener(SpeedRunIGTServer::onServerStopped);
+            NeoForge.EVENT_BUS.addListener(SpeedRunIGTServer::onServerStarting);
+            NeoForge.EVENT_BUS.addListener(SpeedRunIGTServer::onServerStopped);
         }
     }
 
-    private void initialize() {
-        MOD_VERSION = ForgePlatform.getModContainer(MOD_ID)
-                .map(container -> container.getModInfo().getVersion().toString())
-                .orElse("Unknown+Unknown");
+    private void initialize(ModContainer container) {
+        MOD_VERSION = container.getModInfo().getVersion().toString();
 
         // init default categories
         new CategoryRegistryImpl().registerCategories().forEach(RunCategory::registerCategory);
         CategoryCondition.registerCondition(new ConditionsRegistryImpl().registerConditions());
 
-        // Discover Forge API extensions before options and custom categories
+        // Discover NeoForge API extensions before options and custom categories
         // are initialized, matching Fabric's "speedrunigt" entrypoint timing.
-        API_EXTENSIONS = ForgeExtensionLoader.load();
-        for (ForgeExtensionLoader.Extension extension : API_EXTENSIONS) {
+        API_EXTENSIONS = NeoForgeExtensionLoader.load();
+        for (NeoForgeExtensionLoader.Extension extension : API_EXTENSIONS) {
             SpeedRunIGTApi api = extension.api();
 
             RunCategory singleCategory = api.registerCategory();
@@ -142,8 +140,6 @@ public class SpeedRunIGT {
         // Update checking
         SpeedRunIGTUpdateChecker.checkUpdate();
 
-        // Initializing packets
-        TimerPackets.init();
     }
 
     private static final Logger LOGGER = LogManager.getLogger("SpeedRunIGT");

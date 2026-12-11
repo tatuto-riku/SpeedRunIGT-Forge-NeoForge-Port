@@ -2,7 +2,7 @@ package com.redlimerl.speedrunigt.utils;
 
 import com.google.common.collect.Lists;
 import com.redlimerl.speedrunigt.SpeedRunIGT;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.fml.ModList;
 
 import java.io.IOException;
 import java.io.InputStream;
