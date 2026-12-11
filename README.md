@@ -68,7 +68,7 @@ JAVA_HOME=/path/to/jdk-21 ./gradlew clean build --no-daemon
 The distributable artifact is generated in:
 
 ```text
-build/libs/SpeedRunIGT-14.2.0-neoforge.1+1.21.1.jar
+build/libs/SpeedRunIGT-14.2.0.1-neoforge+1.21.1.jar
 ```
 
 ## Validation status
