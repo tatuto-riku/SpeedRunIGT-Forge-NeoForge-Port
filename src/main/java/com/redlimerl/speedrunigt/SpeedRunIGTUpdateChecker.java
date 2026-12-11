@@ -63,9 +63,7 @@ public class SpeedRunIGTUpdateChecker {
     }
 
     private static boolean isOutdatedVersion(String foundVersion, String currentVersion) {
-        int baseComparison = VersionHelper.compare(baseVersion(currentVersion), baseVersion(foundVersion));
-        if (baseComparison != 0) return baseComparison < 0;
-        return forgeRevision(currentVersion) < forgeRevision(foundVersion);
+        return VersionHelper.compare(baseVersion(currentVersion), baseVersion(foundVersion)) < 0;
     }
 
     private static String extractVersion(String assetName) {
@@ -76,17 +74,7 @@ public class SpeedRunIGTUpdateChecker {
     }
 
     private static String baseVersion(String version) {
-        int forgeSuffix = version.indexOf("-forge.");
+        int forgeSuffix = version.indexOf("-forge");
         return forgeSuffix < 0 ? version : version.substring(0, forgeSuffix);
-    }
-
-    private static int forgeRevision(String version) {
-        int forgeSuffix = version.indexOf("-forge.");
-        if (forgeSuffix < 0) return 0;
-        try {
-            return Integer.parseInt(version.substring(forgeSuffix + "-forge.".length()));
-        } catch (NumberFormatException ignored) {
-            return 0;
-        }
     }
 }
