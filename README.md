@@ -5,20 +5,21 @@
 <h1 align="center">SpeedRunIGT Forge / NeoForge Port</h1>
 
 <p align="center">
-  An in-game RTA/IGT timer for Minecraft speedrunning, ported to Forge 1.20.1.
+  An in-game RTA/IGT timer for Minecraft speedrunning, ported to Forge and NeoForge.
 </p>
 
 > [!IMPORTANT]
-> This is an unofficial Forge 1.20.1 compatibility port of
+> This repository contains unofficial Forge and NeoForge compatibility ports of
 > [RedLime's SpeedRunIGT](https://github.com/RedLime/SpeedRunIGT). It is not an
 > official SpeedRunIGT release and is not supported through the original
 > project's support channels.
 
-The port is based on the upstream `1.20.1` branch and preserves the original
-MIT license and attribution.
+The ports preserve the original MIT license and attribution.
 
-The current release targets Minecraft Forge 1.20.1. NeoForge support is planned
-for this repository but is not included in the current JAR.
+This `main` branch builds the Forge 1.20.1 edition. The NeoForge 1.21.1 source
+is maintained on the [`neoforge-1.21.1`](https://github.com/tatuto-riku/SpeedRunIGT-Forge-NeoForge-Port/tree/neoforge-1.21.1)
+branch and is distributed as a separate JAR. Do not install both editions in
+the same Minecraft profile.
 
 ## Features
 
